@@ -1,0 +1,125 @@
+version: "0.1"
+
+scenarios:
+
+  # ============================================================
+  # ÉQUIPEMENTS — CONSULTATION
+  # ============================================================
+
+  - id: EQUIPEMENTS-SC-001
+    titre: Consulter les équipements disponibles
+    contexte: >
+      Un membre souhaite connaître les équipements d'entraînement
+      disponibles dans le réseau GymFly avant de planifier son entraînement.
+    situations:
+      - Il consulte la liste des équipements disponibles.
+      - Il consulte les informations générales des équipements.
+      - Il vérifie si un équipement est actuellement disponible ou en service.
+
+  - id: EQUIPEMENTS-SC-002
+    titre: Consulter les détails d'un équipement
+    contexte: >
+      Un utilisateur souhaite obtenir davantage d'informations sur
+      un équipement particulier avant de l'utiliser.
+    situations:
+      - Il sélectionne un équipement dans la liste.
+      - Il consulte les informations détaillées de l'équipement.
+      - Il vérifie l'état actuel de l'équipement.
+
+  - id: EQUIPEMENTS-SC-003
+    titre: Vérifier l'état d'un équipement avant son utilisation
+    contexte: >
+      Un membre souhaite utiliser un équipement pour son entraînement
+      et veut vérifier que celui-ci est actuellement utilisable.
+    situations:
+      - Il consulte l'équipement concerné.
+      - Il vérifie son état.
+      - Il peut déterminer si l'équipement est disponible, en entretien
+        ou hors service.
+
+  - id: EQUIPEMENTS-SC-004
+    titre: Consulter un équipement en tant qu'entraîneur
+    contexte: >
+      Un entraîneur souhaite vérifier les informations d'un équipement
+      qui pourrait être utilisé pendant une séance d'entraînement.
+    situations:
+      - Il consulte la liste des équipements.
+      - Il sélectionne l'équipement concerné.
+      - Il consulte ses informations détaillées.
+      - Il vérifie son état avant de l'utiliser avec un membre.
+
+  # ============================================================
+  # ÉQUIPEMENTS — GESTION
+  # ============================================================
+
+  - id: EQUIPEMENTS-SC-005
+    titre: Ajouter un nouvel équipement
+    contexte: >
+      GymFly acquiert un nouvel équipement d'entraînement qui doit
+      être ajouté au système afin d'être répertorié.
+    situations:
+      - Un administrateur ajoute le nouvel équipement.
+      - Il indique les informations nécessaires sur l'équipement.
+      - Il définit l'état initial de l'équipement.
+      - Le nouvel équipement devient disponible dans la liste des équipements.
+
+  - id: EQUIPEMENTS-SC-006
+    titre: Modifier les informations d'un équipement
+    contexte: >
+      Les informations associées à un équipement doivent être mises
+      à jour à la suite d'une modification ou d'une correction.
+    situations:
+      - Un administrateur recherche l'équipement concerné.
+      - Il consulte les informations actuelles de l'équipement.
+      - Il modifie les informations nécessaires.
+      - Les nouvelles informations deviennent disponibles pour les utilisateurs.
+
+  - id: EQUIPEMENTS-SC-007
+    titre: Modifier l'état d'un équipement
+    contexte: >
+      L'état d'un équipement change à la suite de son utilisation,
+      d'un problème technique ou d'une opération d'entretien.
+    situations:
+      - Un administrateur consulte l'équipement concerné.
+      - Il modifie l'état de l'équipement.
+      - L'état mis à jour devient visible pour les utilisateurs.
+      - Un équipement hors service ne doit plus être présenté comme étant disponible.
+
+  - id: EQUIPEMENTS-SC-008
+    titre: Mettre un équipement hors service pour entretien
+    contexte: >
+      Un équipement présente un problème ou nécessite un entretien.
+      Il doit temporairement être indiqué comme indisponible afin
+      d'éviter son utilisation.
+    situations:
+      - Un administrateur identifie l'équipement concerné.
+      - Il modifie son état afin de l'indiquer comme étant en entretien
+        ou hors service.
+      - L'équipement demeure visible dans le système.
+      - Les utilisateurs peuvent constater qu'il n'est temporairement pas disponible.
+
+  # ============================================================
+  # ÉQUIPEMENTS — ENTRETIEN ET MAINTENANCE
+  # ============================================================
+
+  - id: EQUIPEMENTS-SC-009
+    titre: Effectuer l'entretien d'un équipement
+    contexte: >
+      Un équipement doit faire l'objet d'un entretien afin de garantir
+      son bon fonctionnement et sa sécurité.
+    situations:
+      - L'administrateur consulte l'équipement concerné.
+      - L'équipement est indiqué comme étant en entretien.
+      - Une intervention de maintenance peut être enregistrée.
+      - Lorsque l'entretien est terminé, l'état de l'équipement est mis à jour.
+
+  - id: EQUIPEMENTS-SC-010
+    titre: Remettre un équipement en service
+    contexte: >
+      Une opération d'entretien ou de réparation vient d'être terminée
+      et l'équipement peut de nouveau être utilisé.
+    situations:
+      - Un administrateur consulte l'équipement concerné.
+      - Il vérifie que l'intervention est terminée.
+      - Il modifie l'état de l'équipement afin de le rendre disponible.
+      - Les utilisateurs peuvent à nouveau voir que l'équipement est utilisable.

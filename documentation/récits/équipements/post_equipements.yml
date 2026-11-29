@@ -1,0 +1,60 @@
+version: "0.1"
+
+recits:
+  - id: EQUIPEMENTS-003
+    scenario_source: EQUIPEMENTS-SC-005
+    titre: Ajouter un nouvel équipement
+    labels: [equipements, post, recit-utilisateur]
+
+    utilisateur_final:
+      acteur: Administrateur
+      recit: >
+        En tant qu'administrateur, je veux ajouter un nouvel équipement
+        afin qu'il soit répertorié dans le système GymFly.
+
+    utilisateur_systeme:
+      acteurs: [Application d'administration]
+      recit: >
+        En tant qu'application d'administration, je veux transmettre
+        les informations d'un nouvel équipement afin qu'il soit créé
+        dans le système.
+
+    criteres_acceptation:
+      - scenario: Création réussie d'un équipement
+        etant_donne:
+          - L'application dispose d'un jeton valide associé à un administrateur.
+          - Les informations obligatoires de l'équipement sont fournies.
+        lorsque:
+          - L'application demande la création de l'équipement.
+        alors:
+          - Le nouvel équipement est créé.
+          - Un identifiant lui est attribué.
+          - L'équipement devient accessible dans le système.
+
+      - scenario: Informations obligatoires manquantes
+        etant_donne:
+          - L'application dispose d'un jeton valide associé à un administrateur.
+          - Une ou plusieurs informations obligatoires sont absentes.
+        lorsque:
+          - L'application demande la création de l'équipement.
+        alors:
+          - L'équipement n'est pas créé.
+          - L'API retourne une erreur indiquant que les données sont invalides.
+
+      - scenario: Création sans jeton valide
+        etant_donne:
+          - L'application ne dispose pas d'un jeton valide.
+        lorsque:
+          - L'application demande la création d'un équipement.
+        alors:
+          - Aucun équipement n'est créé.
+          - L'API retourne une erreur d'authentification.
+
+      - scenario: Création avec un rôle insuffisant
+        etant_donne:
+          - L'application dispose d'un jeton valide qui n'est pas associé au rôle administrateur.
+        lorsque:
+          - L'application demande la création d'un équipement.
+        alors:
+          - Aucun équipement n'est créé.
+          - L'API retourne une erreur d'autorisation.

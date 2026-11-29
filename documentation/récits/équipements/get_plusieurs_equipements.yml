@@ -1,0 +1,38 @@
+version: "0.1"
+
+recits:
+  - id: EQUIPEMENTS-001
+    scenario_source: EQUIPEMENTS-SC-001
+    titre: Consulter la liste des équipements
+    labels: [equipements, get, recit-utilisateur]
+
+    utilisateur_final:
+      acteur: Membre
+      recit: >
+        En tant que membre, je veux consulter la liste des équipements
+        afin de connaître les équipements d'entraînement disponibles chez GymFly.
+
+    utilisateur_systeme:
+      acteurs: [Application GymFly]
+      recit: >
+        En tant qu'application GymFly, je veux obtenir la liste des équipements
+        afin de pouvoir les présenter aux utilisateurs.
+
+    criteres_acceptation:
+      - scenario: Consultation réussie des équipements
+        etant_donne:
+          - Des équipements sont enregistrés dans le système.
+        lorsque:
+          - L'application demande la liste des équipements.
+        alors:
+          - L'API retourne la liste des équipements.
+          - Les informations nécessaires sur chaque équipement sont retournées.
+
+      - scenario: Aucun équipement disponible
+        etant_donne:
+          - Aucun équipement n'est enregistré dans le système.
+        lorsque:
+          - L'application demande la liste des équipements.
+        alors:
+          - L'API retourne une liste vide.
+          - Aucune erreur n'est générée.

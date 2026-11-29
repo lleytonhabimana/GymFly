@@ -1,0 +1,158 @@
+@startuml
+title Diagramme de contexte – API GymFly
+
+top to bottom direction
+
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam roundcorner 10
+skinparam packageStyle rectangle
+
+skinparam actor {
+    BackgroundColor #F4EAF4
+    BorderColor #222222
+}
+
+skinparam component {
+    BackgroundColor #E8F4FC
+    BorderColor #245B87
+}
+
+skinparam rectangle {
+    BackgroundColor #F2E8FA
+    BorderColor #6A3286
+}
+
+' ============================================================
+' Utilisateurs finaux
+' ============================================================
+
+package "Utilisateurs finaux\n(Humains qui utilisent le service)" #EAF8E8 {
+
+    actor "Visiteur public" as Visiteur
+    actor "Membre" as Membre
+    actor "Invité /\nMembre de famille" as Invite
+
+    actor "Coach" as Coach
+    actor "Entraîneur privé" as EntraineurPrive
+    actor "Kinésiologue" as Kinesiologue
+
+    actor "Commis\nd'entretien" as Entretien
+    actor "Préposé au service\nà la clientèle" as ServiceClient
+    actor "Associé aux ventes\net adhésions" as Ventes
+    actor "Technicien en\néquipements" as Technicien
+
+    actor "Assistant-gérant" as AssistantGerant
+    actor "Gérant" as Gerant
+    actor "Personnel\nadministratif" as Administratif
+
+    actor "Contractant" as Contractant
+
+    ' Organisation visuelle
+    Visiteur -[hidden]right- Membre
+    Membre -[hidden]right- Invite
+
+    Coach -[hidden]right- EntraineurPrive
+    EntraineurPrive -[hidden]right- Kinesiologue
+
+    Entretien -[hidden]right- ServiceClient
+    ServiceClient -[hidden]right- Ventes
+    Ventes -[hidden]right- Technicien
+
+    AssistantGerant -[hidden]right- Gerant
+    Gerant -[hidden]right- Administratif
+}
+
+' ============================================================
+' Utilisateurs systèmes
+' ============================================================
+
+package "Utilisateurs systèmes\n(Applications qui utilisent l'API)" #E8F4FC {
+
+    component "Site Web public\n\nSuccursales, salles,\ncours et informations" as Web
+
+    component "Application membre\n\nAbonnements,\nréservations et invités" as AppMembre
+
+    component "Application employés\n\nCours, membres,\néquipements et opérations" as AppEmployes
+
+    component "Application de gestion\n\nGestion des succursales\net administration" as AppGestion
+
+    component "Portail contractant\n\nInterventions assignées" as AppContractant
+
+    Web -[hidden]right- AppMembre
+    AppMembre -[hidden]right- AppEmployes
+    AppEmployes -[hidden]right- AppGestion
+    AppGestion -[hidden]right- AppContractant
+}
+
+' ============================================================
+' Système étudié
+' ============================================================
+
+rectangle "**API GymFly**\n\nAPI REST\nCompatible avec OpenActive\nAuthentification JWT" as API #F2E8FA
+
+note right of API
+  Gère notamment :
+  * succursales
+  * salles
+  * membres et invités
+  * abonnements
+  * coachs
+  * cours
+  * réservations
+  * équipements
+  * maintenances
+  * interventions
+end note
+
+' ============================================================
+' Clients
+' ============================================================
+
+Visiteur -- Web
+
+Membre -- AppMembre
+Invite -- AppMembre
+
+' ============================================================
+' Entraînement
+' ============================================================
+
+Coach -- AppEmployes
+EntraineurPrive -- AppEmployes
+Kinesiologue -- AppEmployes
+
+' ============================================================
+' Opérations
+' ============================================================
+
+Entretien -- AppEmployes
+ServiceClient -- AppEmployes
+Ventes -- AppEmployes
+Technicien -- AppEmployes
+
+' ============================================================
+' Gestion
+' ============================================================
+
+AssistantGerant -- AppGestion
+Gerant -- AppGestion
+Administratif -- AppGestion
+
+' ============================================================
+' Contractants externes
+' ============================================================
+
+Contractant -- AppContractant
+
+' ============================================================
+' Applications vers API GymFly
+' ============================================================
+
+Web -- API
+AppMembre -- API
+AppEmployes -- API
+AppGestion -- API
+AppContractant -- API
+
+@enduml

@@ -1,0 +1,56 @@
+version: "0.1"
+
+recits:
+  - id: SUCCURSALES-005
+    scenario_source: SUCCURSALES-SC-005
+    titre: Modifier le statut d'une succursale
+    labels: [succursales, patch, recit-utilisateur]
+
+    utilisateur_final:
+      acteur: Gérant
+      recit: >
+        En tant que gérant, je veux désactiver ou réactiver une succursale
+        afin de contrôler si elle est active dans le réseau GymFly.
+
+    utilisateur_systeme:
+      acteurs:
+        - Application de gestion des succursales
+      recit: >
+        En tant qu'application de gestion des succursales,
+        je veux transmettre le nouveau statut d'une succursale
+        afin de mettre à jour son état dans le système.
+
+    criteres_acceptation:
+
+      - scenario: Désactivation d'une succursale
+        etant_donne:
+          - L'application dispose d'un jeton valide associé à un gérant ou à un administratif.
+          - La succursale existe.
+          - La succursale est active.
+        lorsque:
+          - L'application demande la désactivation de la succursale.
+        alors:
+          - La propriété active de la succursale est définie à false.
+          - La succursale demeure enregistrée dans le système.
+          - L'API retourne les informations mises à jour de la succursale.
+
+      - scenario: Réactivation d'une succursale
+        etant_donne:
+          - L'application dispose d'un jeton valide associé à un gérant ou à un administratif.
+          - La succursale existe.
+          - La succursale est inactive.
+        lorsque:
+          - L'application demande la réactivation de la succursale.
+        alors:
+          - La propriété active de la succursale est définie à true.
+          - L'API retourne les informations mises à jour de la succursale.
+
+      - scenario: Succursale inexistante
+        etant_donne:
+          - L'application dispose d'un jeton valide associé à un gérant ou à un administratif.
+          - Aucune succursale ne correspond à l'identifiant fourni.
+        lorsque:
+          - L'application demande la modification du statut de la succursale.
+        alors:
+          - Aucune succursale n'est modifiée.
+          - L'API indique que la succursale est introuvable.

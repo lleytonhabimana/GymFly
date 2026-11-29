@@ -1,0 +1,173 @@
+version: "0.1"
+
+recits:
+
+  # ============================================================
+  # SUCCURSALES — RECHERCHE ET FILTRAGE
+  # ============================================================
+
+  - id: SUCCURSALES-007
+    titre: Trouver une succursale active
+
+    labels:
+      - succursales
+      - recit-utilisateur
+
+    utilisateur_final:
+      acteur: Membre
+      recit: >
+        En tant que membre,
+        je veux trouver les succursales qui sont actuellement actives
+        afin de pouvoir choisir un endroit où m'entraîner.
+
+    utilisateur_systeme:
+      acteurs:
+        - Application membre
+      recit: >
+        En tant qu'application membre,
+        je veux rechercher les succursales actives
+        afin de présenter au membre les succursales
+        actuellement disponibles.
+
+    criteres_acceptation:
+      - scenario: Recherche des succursales actives
+        etant_donne:
+          - L'application dispose d'un jeton valide associé à un membre.
+          - Des succursales sont enregistrées dans le système.
+        lorsque:
+          - L'application recherche les succursales actives.
+        alors:
+          - L'API retourne uniquement les succursales actives.
+          - Chaque succursale contient les informations suivantes :
+              - identifiant
+              - nom
+              - adresse
+              - telephone
+              - active
+
+
+  - id: SUCCURSALES-008
+    titre: Consulter les informations d'une succursale
+
+    labels:
+      - succursales
+      - recit-utilisateur
+
+    utilisateur_final:
+      acteur: Membre
+      recit: >
+        En tant que membre,
+        je veux consulter les informations d'une succursale
+        afin de préparer ma visite.
+
+    utilisateur_systeme:
+      acteurs:
+        - Application membre
+      recit: >
+        En tant qu'application membre,
+        je veux obtenir les informations détaillées
+        d'une succursale afin de les présenter au membre.
+
+    criteres_acceptation:
+      - scenario: Consultation d'une succursale
+        etant_donne:
+          - La succursale demandée existe.
+          - L'application connaît l'identifiant de la succursale.
+        lorsque:
+          - L'application demande les informations de la succursale.
+        alors:
+          - L'API retourne la succursale demandée.
+          - La succursale contient les informations suivantes :
+              - identifiant
+              - nom
+              - adresse
+              - telephone
+              - active
+
+      - scenario: Succursale inexistante
+        etant_donne:
+          - Aucune succursale ne correspond à l'identifiant demandé.
+        lorsque:
+          - L'application demande les informations de la succursale.
+        alors:
+          - L'API indique que la succursale n'a pas été trouvée.
+
+
+  - id: SUCCURSALES-009
+    titre: Rechercher une succursale par son nom
+
+    labels:
+      - succursales
+      - recit-utilisateur
+
+    utilisateur_final:
+      acteur: Visiteur public
+      recit: >
+        En tant que visiteur public,
+        je veux rechercher une succursale par son nom
+        afin de la trouver rapidement.
+
+    utilisateur_systeme:
+      acteurs:
+        - Site Web public
+        - Application membre
+      recit: >
+        En tant qu'application cliente,
+        je veux rechercher les succursales correspondant au texte
+        fourni par le visiteur afin d'afficher les résultats pertinents.
+
+    criteres_acceptation:
+      - scenario: Recherche d'une succursale par son nom
+        etant_donne:
+          - Le visiteur a fourni un texte de recherche.
+        lorsque:
+          - L'application recherche les succursales correspondant à ce texte.
+        alors:
+          - L'API retourne les succursales correspondant à la recherche.
+          - Chaque succursale contient les informations suivantes :
+              - identifiant
+              - nom
+              - adresse
+              - telephone
+              - active
+
+
+  - id: SUCCURSALES-010
+    titre: Rechercher des succursales près d'un lieu
+
+    labels:
+      - succursales
+      - recit-utilisateur
+
+    utilisateur_final:
+      acteur: Visiteur public
+      recit: >
+        En tant que visiteur public,
+        je veux rechercher les succursales près d'une adresse
+        afin de vérifier si GymFly possède une succursale
+        dans le secteur qui m'intéresse.
+
+    utilisateur_systeme:
+      acteurs:
+        - Site Web public
+        - Application membre
+      recit: >
+        En tant qu'application cliente,
+        je veux rechercher les succursales correspondant
+        au lieu recherché afin de présenter au visiteur
+        les succursales pertinentes.
+
+    criteres_acceptation:
+      - scenario: Recherche de succursales à partir d'un lieu
+        etant_donne:
+          - Le visiteur a fourni une adresse ou un lieu.
+        lorsque:
+          - L'application recherche les succursales correspondant à ce lieu.
+        alors:
+          - L'API retourne les succursales correspondant à la recherche.
+          - Chaque succursale contient les informations suivantes :
+              - identifiant
+              - nom
+              - adresse
+              - telephone
+              - active

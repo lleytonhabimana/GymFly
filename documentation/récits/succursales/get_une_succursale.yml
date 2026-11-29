@@ -1,0 +1,170 @@
+version: "0.1"
+
+recits:
+
+  # ============================================================
+  # SUCCURSALES — CONSULTATION D'UNE SUCCURSALE
+  # ============================================================
+
+  - id: SUCCURSALES-004
+    scenario_source: SUCCURSALES-SC-002
+    titre: Consulter les détails d'une succursale
+    labels: [succursales, get, recit-utilisateur]
+
+    utilisateur_final:
+      acteur: Membre
+      recit: >
+        En tant que membre, je veux consulter les détails d'une succursale
+        afin de savoir si elle répond à mes besoins avant de m'y rendre.
+
+    utilisateur_systeme:
+      acteurs: [Site Web public, Application membre]
+      recit: >
+        En tant qu'application cliente, je veux obtenir les informations détaillées
+        d'une succursale afin de les présenter au membre.
+
+    criteres_acceptation:
+      - scenario: Consultation d'une succursale existante
+        etant_donne:
+          - Une succursale correspondant à l'identifiant demandé existe.
+          - L'application dispose d'un jeton valide associé à un membre.
+        lorsque:
+          - L'application demande les informations de cette succursale.
+        alors:
+          - L'API retourne les informations détaillées de la succursale.
+          - Les informations permettent de connaître son identifiant, son nom, son adresse, son numéro de téléphone et son statut.
+
+      - scenario: Consultation d'une succursale inexistante
+        etant_donne:
+          - L'application dispose d'un jeton valide associé à un membre.
+          - Aucune succursale ne correspond à l'identifiant demandé.
+        lorsque:
+          - L'application demande les informations de cette succursale.
+        alors:
+          - L'API indique que la succursale demandée n'a pas été trouvée.
+
+      - scenario: Consultation sans jeton valide
+        etant_donne:
+          - L'application ne dispose pas d'un jeton valide.
+        lorsque:
+          - L'application demande les informations détaillées d'une succursale.
+        alors:
+          - L'API refuse l'accès et retourne une erreur d'authentification.
+
+      - scenario: Consultation avec un rôle insuffisant
+        etant_donne:
+          - L'application dispose d'un jeton valide dont le rôle n'autorise pas cette consultation.
+        lorsque:
+          - L'application demande les informations détaillées d'une succursale.
+        alors:
+          - L'API refuse l'accès et retourne une erreur d'autorisation.
+
+
+  - id: SUCCURSALES-005
+    scenario_source: SUCCURSALES-SC-003
+    titre: Consulter une succursale pour préparer un cours
+    labels: [succursales, get, recit-utilisateur]
+
+    utilisateur_final:
+      acteur: Entraîneur
+      recit: >
+        En tant qu'entraîneur, je veux consulter les informations
+        d'une succursale afin de préparer un cours qui doit y avoir lieu.
+
+    utilisateur_systeme:
+      acteurs: [Application des entraîneurs]
+      recit: >
+        En tant qu'application des entraîneurs, je veux obtenir les informations
+        détaillées d'une succursale afin de permettre à l'entraîneur
+        de préparer son cours.
+
+    criteres_acceptation:
+      - scenario: Consultation d'une succursale par un entraîneur
+        etant_donne:
+          - Une succursale correspondant à l'identifiant demandé existe.
+          - L'application dispose d'un jeton valide associé à un entraîneur.
+        lorsque:
+          - L'application demande les informations de cette succursale.
+        alors:
+          - L'API retourne les informations de la succursale.
+          - Les informations permettent de connaître son identifiant, son nom, son adresse, son numéro de téléphone et son statut.
+
+      - scenario: Succursale inexistante
+        etant_donne:
+          - L'application dispose d'un jeton valide associé à un entraîneur.
+          - Aucune succursale ne correspond à l'identifiant demandé.
+        lorsque:
+          - L'application demande les informations de cette succursale.
+        alors:
+          - L'API indique que la succursale demandée n'a pas été trouvée.
+
+      - scenario: Consultation sans jeton valide
+        etant_donne:
+          - L'application ne dispose pas d'un jeton valide.
+        lorsque:
+          - L'application demande les informations d'une succursale.
+        alors:
+          - L'API refuse l'accès et retourne une erreur d'authentification.
+
+      - scenario: Consultation avec un rôle insuffisant
+        etant_donne:
+          - L'application dispose d'un jeton valide qui n'est pas associé au rôle entraîneur.
+        lorsque:
+          - L'application demande les informations réservées aux entraîneurs.
+        alors:
+          - L'API refuse l'accès et retourne une erreur d'autorisation.
+
+
+  - id: SUCCURSALES-006
+    scenario_source: SUCCURSALES-SC-004
+    titre: Consulter une succursale pour l'administrer
+    labels: [succursales, get, recit-utilisateur]
+
+    utilisateur_final:
+      acteur: Administrateur
+      recit: >
+        En tant qu'administrateur, je veux consulter les informations
+        d'une succursale afin de pouvoir assurer sa gestion.
+
+    utilisateur_systeme:
+      acteurs: [Application d'administration]
+      recit: >
+        En tant qu'application d'administration, je veux obtenir les informations
+        détaillées d'une succursale afin de fournir à l'administrateur
+        les données nécessaires à sa gestion.
+
+    criteres_acceptation:
+      - scenario: Consultation d'une succursale par un administrateur
+        etant_donne:
+          - Une succursale correspondant à l'identifiant demandé existe.
+          - L'application dispose d'un jeton valide associé à un administrateur.
+        lorsque:
+          - L'application demande les informations de cette succursale.
+        alors:
+          - L'API retourne les informations de la succursale.
+          - Les informations permettent de connaître son identifiant, son nom, son adresse, son numéro de téléphone et son statut.
+
+      - scenario: Succursale inexistante
+        etant_donne:
+          - L'application dispose d'un jeton valide associé à un administrateur.
+          - Aucune succursale ne correspond à l'identifiant demandé.
+        lorsque:
+          - L'application demande les informations de cette succursale.
+        alors:
+          - L'API indique que la succursale demandée n'a pas été trouvée.
+
+      - scenario: Consultation sans jeton valide
+        etant_donne:
+          - L'application ne dispose pas d'un jeton valide.
+        lorsque:
+          - L'application demande les informations détaillées d'une succursale.
+        alors:
+          - L'API refuse l'accès et retourne une erreur d'authentification.
+
+      - scenario: Consultation avec un rôle insuffisant
+        etant_donne:
+          - L'application dispose d'un jeton valide qui n'est pas associé au rôle administrateur.
+        lorsque:
+          - L'application demande les informations réservées aux administrateurs.
+        alors:
+          - L'API refuse l'accès et retourne une erreur d'autorisation.

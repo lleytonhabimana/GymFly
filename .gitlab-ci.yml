@@ -1,0 +1,27 @@
+image: node:22
+
+stages:
+  - build
+  - deploy
+
+build-marp:
+  stage: build
+  script:
+    - mkdir -p public
+    - npm install @marp-team/marp-cli
+    - node node_modules/@marp-team/marp-cli/marp-cli.js --no-stdin GymFly_presentation_avec_images.md --html --output public/index.html
+    - cp -r images public/images
+  artifacts:
+    paths:
+      - public
+
+deploy-pages:
+  stage: deploy
+  needs:
+    - job: build-marp
+      artifacts: true
+  script:
+    - echo "Déploiement de la présentation GymFly"
+  pages: true
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH

@@ -1,0 +1,1751 @@
+openapi: 3.2.0
+
+info:
+  title: API GymFly
+  version: 0.2.0
+  description: >
+    API REST permettant de gérer le réseau de gyms GymFly.
+    Le système permet de gérer les succursales, les salles, les membres,
+    les invités, les abonnements, les coachs, les cours, les réservations,
+    les équipements, leur maintenance ainsi que les interventions
+    sur les bâtiments et leurs infrastructures.
+
+servers:
+  - url: http://localhost:3000/api/v1
+    description: Environnement de développement
+
+
+tags:
+
+  - name: Succursales
+    description: Gestion des succursales GymFly
+
+  - name: Salles
+    description: Gestion des espaces physiques des succursales
+
+  - name: Membres
+    description: Gestion des membres
+
+  - name: Invités
+    description: Gestion des invités et membres de famille accompagnés
+
+  - name: Abonnements
+    description: Gestion des abonnements des membres
+
+  - name: Coachs
+    description: Gestion des coachs donnant les cours
+
+  - name: Cours
+    description: Gestion et planification des cours
+
+  - name: Réservations
+    description: Gestion des réservations aux cours
+
+  - name: Équipements
+    description: Gestion des équipements d'entraînement
+
+  - name: Maintenances
+    description: Historique d'entretien et de réparation des équipements
+
+  - name: Interventions
+    description: Gestion des interventions sur les bâtiments et infrastructures
+
+
+paths:
+
+  # ==========================================================
+  # SUCCURSALES
+  # ==========================================================
+
+  /succursales:
+
+  get:
+    tags: [Succursales]
+    summary: Obtenir ou rechercher les succursales
+    operationId: obtenirSuccursales
+
+    parameters:
+      - name: active
+        in: query
+        required: false
+        schema:
+          type: boolean
+
+      - name: nom
+        in: query
+        required: false
+        schema:
+          type: string
+
+      - name: adresse
+        in: query
+        required: false
+        schema:
+          type: string
+
+    responses:
+      "200":
+        description: Liste des succursales retournée avec succès
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: "#/components/schemas/Succursale"
+
+    post:
+      tags: [Succursales]
+      summary: Ajouter une succursale
+      operationId: ajouterSuccursale
+      security:
+        - bearerAuth: [administratif]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SuccursaleCreation"
+      responses:
+        "201":
+          description: Succursale créée avec succès
+        "400":
+          $ref: "#/components/responses/RequeteInvalide"
+        "401":
+          $ref: "#/components/responses/NonAuthentifie"
+        "403":
+          $ref: "#/components/responses/NonAutorise"
+
+
+  /succursales/{succursaleId}:
+
+    parameters:
+      - $ref: "#/components/parameters/SuccursaleId"
+
+    get:
+      tags: [Succursales]
+      summary: Obtenir une succursale
+      operationId: obtenirSuccursale
+      responses:
+        "200":
+          description: Succursale retournée avec succès
+        "404":
+          $ref: "#/components/responses/Introuvable"
+
+        patch:
+      tags: [Succursales]
+      summary: Modifier une succursale ou son statut
+      description: >
+        Permet de modifier une ou plusieurs informations d'une succursale,
+        notamment son nom, son adresse, son numéro de téléphone ou son statut
+        actif. Le champ active permet de désactiver ou de réactiver une
+        succursale sans la supprimer du système.
+      operationId: modifierSuccursale
+
+      security:
+        - bearerAuth: [gerant]
+        - bearerAuth: [administratif]
+
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SuccursaleModification"
+
+            examples:
+
+              modificationInformations:
+                summary: Modifier les informations
+                value:
+                  telephone: "514-555-5678"
+
+              desactivation:
+                summary: Désactiver une succursale
+                value:
+                  active: false
+
+              reactivation:
+                summary: Réactiver une succursale
+                value:
+                  active: true
+
+      responses:
+
+        "200":
+          description: Succursale modifiée avec succès
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Succursale"
+
+        "400":
+          $ref: "#/components/responses/RequeteInvalide"
+
+        "401":
+          $ref: "#/components/responses/NonAuthentifie"
+
+        "403":
+          $ref: "#/components/responses/NonAutorise"
+
+        "404":
+          $ref: "#/components/responses/Introuvable"
+
+  # ==========================================================
+  # SALLES
+  # ==========================================================
+
+  /salles:
+
+    get:
+      tags: [Salles]
+      summary: Obtenir les salles
+      operationId: obtenirSalles
+      parameters:
+        - name: succursaleId
+          in: query
+          schema:
+            type: integer
+            format: int64
+        - name: type
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Liste des salles retournée avec succès
+
+    post:
+      tags: [Salles]
+      summary: Ajouter une salle
+      operationId: ajouterSalle
+      security:
+        - bearerAuth: [gerant]
+        - bearerAuth: [administratif]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SalleCreation"
+      responses:
+        "201":
+          description: Salle créée avec succès
+
+
+  /salles/{salleId}:
+
+    parameters:
+      - $ref: "#/components/parameters/SalleId"
+
+    get:
+      tags: [Salles]
+      summary: Obtenir une salle
+      operationId: obtenirSalle
+      responses:
+        "200":
+          description: Salle retournée avec succès
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Salle"
+        "404":
+          $ref: "#/components/responses/Introuvable"
+
+    patch:
+      tags: [Salles]
+      summary: Modifier une salle
+      operationId: modifierSalle
+      security:
+        - bearerAuth: [assistant_gerant]
+        - bearerAuth: [gerant]
+        - bearerAuth: [administratif]
+      responses:
+        "200":
+          description: Salle modifiée avec succès
+
+
+  # ==========================================================
+  # MEMBRES
+  # ==========================================================
+
+  /membres:
+
+    get:
+      tags: [Membres]
+      summary: Obtenir la liste des membres
+      operationId: obtenirMembres
+      security:
+        - bearerAuth: [service_clientele]
+        - bearerAuth: [ventes_adhesions]
+        - bearerAuth: [assistant_gerant]
+        - bearerAuth: [gerant]
+        - bearerAuth: [administratif]
+      responses:
+        "200":
+          description: Liste des membres retournée avec succès
+
+    post:
+      tags: [Membres]
+      summary: Ajouter un membre
+      operationId: ajouterMembre
+      security:
+        - bearerAuth: [ventes_adhesions]
+        - bearerAuth: [service_clientele]
+        - bearerAuth: [assistant_gerant]
+        - bearerAuth: [gerant]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MembreCreation"
+      responses:
+        "201":
+          description: Membre créé avec succès
+        "400":
+          $ref: "#/components/responses/RequeteInvalide"
+
+
+  /membres/{membreId}:
+
+    parameters:
+      - $ref: "#/components/parameters/MembreId"
+
+    get:
+      tags: [Membres]
+      summary: Obtenir un membre
+      operationId: obtenirMembre
+      security:
+        - bearerAuth: [membre]
+        - bearerAuth: [service_clientele]
+        - bearerAuth: [ventes_adhesions]
+        - bearerAuth: [assistant_gerant]
+        - bearerAuth: [gerant]
+      responses:
+        "200":
+          description: Membre retourné avec succès
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Membre"
+        "404":
+          $ref: "#/components/responses/Introuvable"
+
+    patch:
+      tags: [Membres]
+      summary: Modifier un membre
+      operationId: modifierMembre
+      security:
+        - bearerAuth: [membre]
+        - bearerAuth: [service_clientele]
+        - bearerAuth: [ventes_adhesions]
+        - bearerAuth: [assistant_gerant]
+        - bearerAuth: [gerant]
+      responses:
+        "200":
+          description: Membre modifié avec succès
+
+
+  # ==========================================================
+  # INVITÉS / MEMBRES DE FAMILLE
+  # ==========================================================
+
+  /invites:
+
+    get:
+      tags: [Invités]
+      summary: Obtenir les invités
+      operationId: obtenirInvites
+      security:
+        - bearerAuth: [membre]
+        - bearerAuth: [service_clientele]
+      responses:
+        "200":
+          description: Liste des invités retournée avec succès
+
+    post:
+      tags: [Invités]
+      summary: Ajouter un invité ou membre de famille
+      operationId: ajouterInvite
+      security:
+        - bearerAuth: [membre]
+        - bearerAuth: [service_clientele]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InviteCreation"
+      responses:
+        "201":
+          description: Invité ajouté avec succès
+        "400":
+          $ref: "#/components/responses/RequeteInvalide"
+
+
+  # ==========================================================
+  # ABONNEMENTS
+  # ==========================================================
+
+  /abonnements:
+
+    get:
+      tags: [Abonnements]
+      summary: Obtenir les abonnements
+      operationId: obtenirAbonnements
+      security:
+        - bearerAuth: [ventes_adhesions]
+        - bearerAuth: [service_clientele]
+        - bearerAuth: [assistant_gerant]
+        - bearerAuth: [gerant]
+      responses:
+        "200":
+          description: Liste des abonnements retournée avec succès
+
+    post:
+      tags: [Abonnements]
+      summary: Créer un abonnement
+      operationId: ajouterAbonnement
+      security:
+        - bearerAuth: [ventes_adhesions]
+        - bearerAuth: [assistant_gerant]
+        - bearerAuth: [gerant]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AbonnementCreation"
+      responses:
+        "201":
+          description: Abonnement créé avec succès
+
+
+  /abonnements/{abonnementId}:
+
+    parameters:
+      - $ref: "#/components/parameters/AbonnementId"
+
+    get:
+      tags: [Abonnements]
+      summary: Obtenir un abonnement
+      operationId: obtenirAbonnement
+      security:
+        - bearerAuth: [membre]
+        - bearerAuth: [ventes_adhesions]
+        - bearerAuth: [service_clientele]
+        - bearerAuth: [gerant]
+      responses:
+        "200":
+          description: Abonnement retourné avec succès
+
+    patch:
+      tags: [Abonnements]
+      summary: Modifier ou renouveler un abonnement
+      operationId: modifierAbonnement
+      security:
+        - bearerAuth: [ventes_adhesions]
+        - bearerAuth: [assistant_gerant]
+        - bearerAuth: [gerant]
+      responses:
+        "200":
+          description: Abonnement modifié avec succès
+
+
+  # ==========================================================
+  # COACHS
+  # ==========================================================
+
+  /coachs:
+
+    get:
+      tags: [Coachs]
+      summary: Obtenir la liste des coachs
+      operationId: obtenirCoachs
+      responses:
+        "200":
+          description: Liste des coachs retournée avec succès
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Coach"
+
+    post:
+      tags: [Coachs]
+      summary: Ajouter un coach
+      operationId: ajouterCoach
+      security:
+        - bearerAuth: [gerant]
+        - bearerAuth: [administratif]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CoachCreation"
+      responses:
+        "201":
+          description: Coach créé avec succès
+
+
+  # ==========================================================
+  # COURS
+  # ==========================================================
+
+  /cours:
+
+    get:
+      tags: [Cours]
+      summary: Obtenir ou rechercher les cours
+      operationId: obtenirCours
+      parameters:
+
+        - name: succursaleId
+          in: query
+          schema:
+            type: integer
+            format: int64
+
+        - name: salleId
+          in: query
+          schema:
+            type: integer
+            format: int64
+
+        - name: coachId
+          in: query
+          schema:
+            type: integer
+            format: int64
+
+        - name: date
+          in: query
+          schema:
+            type: string
+            format: date
+
+        - name: placesDisponibles
+          in: query
+          schema:
+            type: boolean
+
+      responses:
+        "200":
+          description: Liste des cours retournée avec succès
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Cours"
+
+    post:
+      tags: [Cours]
+      summary: Planifier un cours
+      operationId: ajouterCours
+      security:
+        - bearerAuth: [coach]
+        - bearerAuth: [assistant_gerant]
+        - bearerAuth: [gerant]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CoursCreation"
+      responses:
+        "201":
+          description: Cours créé avec succès
+
+
+  /cours/{coursId}:
+
+    parameters:
+      - $ref: "#/components/parameters/CoursId"
+
+    get:
+      tags: [Cours]
+      summary: Obtenir un cours
+      operationId: obtenirCoursParId
+      responses:
+        "200":
+          description: Cours retourné avec succès
+
+    patch:
+      tags: [Cours]
+      summary: Modifier un cours
+      operationId: modifierCours
+      security:
+        - bearerAuth: [coach]
+        - bearerAuth: [assistant_gerant]
+        - bearerAuth: [gerant]
+      responses:
+        "200":
+          description: Cours modifié avec succès
+
+    delete:
+      tags: [Cours]
+      summary: Annuler un cours
+      operationId: annulerCours
+      security:
+        - bearerAuth: [coach]
+        - bearerAuth: [assistant_gerant]
+        - bearerAuth: [gerant]
+      responses:
+        "204":
+          description: Cours annulé avec succès
+
+
+  # ==========================================================
+  # RÉSERVATIONS
+  # ==========================================================
+
+  /reservations:
+
+    get:
+      tags: [Réservations]
+      summary: Obtenir les réservations
+      operationId: obtenirReservations
+      security:
+        - bearerAuth: [membre]
+        - bearerAuth: [service_clientele]
+        - bearerAuth: [coach]
+        - bearerAuth: [assistant_gerant]
+        - bearerAuth: [gerant]
+      responses:
+        "200":
+          description: Liste des réservations retournée avec succès
+
+    post:
+      tags: [Réservations]
+      summary: Réserver une place dans un cours
+      operationId: ajouterReservation
+      security:
+        - bearerAuth: [membre]
+        - bearerAuth: [service_clientele]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReservationCreation"
+      responses:
+        "201":
+          description: Réservation effectuée avec succès
+        "409":
+          description: Cours complet ou réservation déjà existante
+
+
+  /reservations/{reservationId}:
+
+    parameters:
+      - $ref: "#/components/parameters/ReservationId"
+
+    delete:
+      tags: [Réservations]
+      summary: Annuler une réservation
+      operationId: annulerReservation
+      security:
+        - bearerAuth: [membre]
+        - bearerAuth: [service_clientele]
+        - bearerAuth: [assistant_gerant]
+        - bearerAuth: [gerant]
+      responses:
+        "204":
+          description: Réservation annulée avec succès
+
+
+  # ==========================================================
+  # ÉQUIPEMENTS
+  # ==========================================================
+
+  /equipements:
+
+    get:
+      tags: [Équipements]
+      summary: Obtenir les équipements
+      operationId: obtenirEquipements
+      parameters:
+
+        - name: succursaleId
+          in: query
+          schema:
+            type: integer
+            format: int64
+
+        - name: salleId
+          in: query
+          schema:
+            type: integer
+            format: int64
+
+        - name: etat
+          in: query
+          schema:
+            $ref: "#/components/schemas/EtatEquipement"
+
+      responses:
+        "200":
+          description: Liste des équipements retournée avec succès
+
+    post:
+      tags: [Équipements]
+      summary: Ajouter un équipement
+      operationId: ajouterEquipement
+      security:
+        - bearerAuth: [technicien_equipement]
+        - bearerAuth: [assistant_gerant]
+        - bearerAuth: [gerant]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EquipementCreation"
+      responses:
+        "201":
+          description: Équipement ajouté avec succès
+
+
+  /equipements/{equipementId}:
+
+    parameters:
+      - $ref: "#/components/parameters/EquipementId"
+
+    get:
+      tags: [Équipements]
+      summary: Obtenir un équipement
+      operationId: obtenirEquipement
+      responses:
+        "200":
+          description: Équipement retourné avec succès
+
+    patch:
+      tags: [Équipements]
+      summary: Modifier un équipement ou son état
+      operationId: modifierEquipement
+      security:
+        - bearerAuth: [technicien_equipement]
+        - bearerAuth: [assistant_gerant]
+        - bearerAuth: [gerant]
+      responses:
+        "200":
+          description: Équipement modifié avec succès
+
+
+  # ==========================================================
+  # MAINTENANCES
+  # ==========================================================
+
+  /equipements/{equipementId}/maintenances:
+
+    parameters:
+      - $ref: "#/components/parameters/EquipementId"
+
+    get:
+      tags: [Maintenances]
+      summary: Obtenir l'historique de maintenance d'un équipement
+      operationId: obtenirMaintenancesEquipement
+      security:
+        - bearerAuth: [technicien_equipement]
+        - bearerAuth: [assistant_gerant]
+        - bearerAuth: [gerant]
+      responses:
+        "200":
+          description: Historique retourné avec succès
+
+    post:
+      tags: [Maintenances]
+      summary: Enregistrer une maintenance ou une réparation
+      operationId: ajouterMaintenance
+      security:
+        - bearerAuth: [technicien_equipement]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MaintenanceCreation"
+      responses:
+        "201":
+          description: Maintenance enregistrée avec succès
+
+
+  # ==========================================================
+  # INTERVENTIONS
+  # ==========================================================
+
+  /interventions:
+
+    get:
+      tags: [Interventions]
+      summary: Obtenir les interventions
+      operationId: obtenirInterventions
+      security:
+        - bearerAuth: [commis_entretien]
+        - bearerAuth: [contractant]
+        - bearerAuth: [assistant_gerant]
+        - bearerAuth: [gerant]
+        - bearerAuth: [administratif]
+      responses:
+        "200":
+          description: Liste des interventions retournée avec succès
+
+    post:
+      tags: [Interventions]
+      summary: Signaler un problème nécessitant une intervention
+      operationId: ajouterIntervention
+      security:
+        - bearerAuth: [commis_entretien]
+        - bearerAuth: [assistant_gerant]
+        - bearerAuth: [gerant]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InterventionCreation"
+      responses:
+        "201":
+          description: Intervention créée avec succès
+
+
+  /interventions/{interventionId}:
+
+    parameters:
+      - $ref: "#/components/parameters/InterventionId"
+
+    get:
+      tags: [Interventions]
+      summary: Obtenir une intervention
+      operationId: obtenirIntervention
+      security:
+        - bearerAuth: [contractant]
+        - bearerAuth: [assistant_gerant]
+        - bearerAuth: [gerant]
+        - bearerAuth: [administratif]
+      responses:
+        "200":
+          description: Intervention retournée avec succès
+
+    patch:
+      tags: [Interventions]
+      summary: Modifier ou mettre à jour une intervention
+      operationId: modifierIntervention
+      security:
+        - bearerAuth: [contractant]
+        - bearerAuth: [assistant_gerant]
+        - bearerAuth: [gerant]
+      responses:
+        "200":
+          description: Intervention modifiée avec succès
+
+
+# ============================================================
+# COMPOSANTS
+# ============================================================
+
+components:
+
+  securitySchemes:
+
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: >
+        Jeton JWT utilisé pour authentifier l'utilisateur
+        et déterminer ses rôles et permissions.
+
+
+  schemas:
+
+    # ========================================================
+    # SUCCURSALE
+    # ========================================================
+
+    Succursale:
+      type: object
+      required: [id, nom, adresse, active]
+      properties:
+
+        id:
+          type: integer
+          format: int64
+          example: 1
+
+        nom:
+          type: string
+          example: GymFly Rosemont
+
+        adresse:
+          type: string
+          example: 6400 16e Avenue, Montréal
+
+        telephone:
+          type: string
+          example: "514-555-1234"
+
+        active:
+          type: boolean
+          example: true
+
+
+    SuccursaleCreation:
+      type: object
+      required: [nom, adresse]
+      properties:
+
+        nom:
+          type: string
+          minLength: 1
+
+        adresse:
+          type: string
+
+        telephone:
+          type: string
+
+    SuccursaleModification:
+      type: object
+      minProperties: 1
+      properties:
+
+        nom:
+          type: string
+          minLength: 1
+          example: GymFly Rosemont
+
+        adresse:
+          type: string
+          minLength: 1
+          example: 6400 16e Avenue, Montréal
+
+        telephone:
+          type: string
+          example: "514-555-1234"
+
+        active:
+          type: boolean
+          description: >
+            Indique si la succursale est active dans le réseau.
+            false permet de désactiver la succursale sans la supprimer,
+            true permet de la réactiver.
+          example: true
+
+
+    # ========================================================
+    # SALLE
+    # ========================================================
+
+    Salle:
+      type: object
+      required: [id, succursaleId, nom, type, statut]
+      properties:
+
+        id:
+          type: integer
+          format: int64
+
+        succursaleId:
+          type: integer
+          format: int64
+
+        nom:
+          type: string
+          example: Salle cardio
+
+        type:
+          type: string
+          example: cardio
+
+        capacite:
+          type: integer
+          minimum: 1
+
+        statut:
+          type: string
+          enum:
+            - disponible
+            - fermee
+            - maintenance
+
+
+    SalleCreation:
+      type: object
+      required: [succursaleId, nom, type]
+      properties:
+
+        succursaleId:
+          type: integer
+          format: int64
+
+        nom:
+          type: string
+
+        type:
+          type: string
+
+        capacite:
+          type: integer
+          minimum: 1
+
+
+    # ========================================================
+    # MEMBRE
+    # ========================================================
+
+    Membre:
+      type: object
+      required: [id, prenom, nom, email, statut]
+      properties:
+
+        id:
+          type: integer
+          format: int64
+          example: 25
+
+        prenom:
+          type: string
+          example: Alex
+
+        nom:
+          type: string
+          example: Tremblay
+
+        email:
+          type: string
+          format: email
+          example: alex@example.com
+
+        dateNaissance:
+          type: string
+          format: date
+
+        statut:
+          type: string
+          enum:
+            - actif
+            - suspendu
+            - inactif
+
+
+    MembreCreation:
+      type: object
+      required:
+        - prenom
+        - nom
+        - email
+        - motDePasse
+      properties:
+
+        prenom:
+          type: string
+
+        nom:
+          type: string
+
+        email:
+          type: string
+          format: email
+
+        motDePasse:
+          type: string
+          format: password
+
+        dateNaissance:
+          type: string
+          format: date
+
+
+    # ========================================================
+    # INVITÉ
+    # ========================================================
+
+    Invite:
+      type: object
+      required: [id, membreId, prenom, nom]
+      properties:
+
+        id:
+          type: integer
+          format: int64
+
+        membreId:
+          type: integer
+          format: int64
+          description: Membre responsable de l'invité
+
+        prenom:
+          type: string
+
+        nom:
+          type: string
+
+        relation:
+          type: string
+          example: membre de famille
+
+
+    InviteCreation:
+      type: object
+      required: [membreId, prenom, nom]
+      properties:
+
+        membreId:
+          type: integer
+          format: int64
+
+        prenom:
+          type: string
+
+        nom:
+          type: string
+
+        relation:
+          type: string
+
+
+    # ========================================================
+    # ABONNEMENT
+    # ========================================================
+
+    Abonnement:
+      type: object
+      properties:
+
+        id:
+          type: integer
+          format: int64
+
+        membreId:
+          type: integer
+          format: int64
+
+        type:
+          type: string
+          enum:
+            - mensuel
+            - annuel
+
+        dateDebut:
+          type: string
+          format: date
+
+        dateFin:
+          type: string
+          format: date
+
+        statut:
+          type: string
+          enum:
+            - actif
+            - expire
+            - suspendu
+
+
+    AbonnementCreation:
+      type: object
+      required:
+        - membreId
+        - type
+        - dateDebut
+        - dateFin
+      properties:
+
+        membreId:
+          type: integer
+          format: int64
+
+        type:
+          type: string
+          enum:
+            - mensuel
+            - annuel
+
+        dateDebut:
+          type: string
+          format: date
+
+        dateFin:
+          type: string
+          format: date
+
+
+    # ========================================================
+    # COACH
+    # ========================================================
+
+    Coach:
+      type: object
+      properties:
+
+        id:
+          type: integer
+          format: int64
+
+        prenom:
+          type: string
+
+        nom:
+          type: string
+
+        email:
+          type: string
+          format: email
+
+        specialites:
+          type: array
+          items:
+            type: string
+          example:
+            - Musculation
+            - Spinning
+
+
+    CoachCreation:
+      type: object
+      required: [prenom, nom, email]
+      properties:
+
+        prenom:
+          type: string
+
+        nom:
+          type: string
+
+        email:
+          type: string
+          format: email
+
+        specialites:
+          type: array
+          items:
+            type: string
+
+
+    # ========================================================
+    # COURS
+    # ========================================================
+
+    Cours:
+      type: object
+      properties:
+
+        id:
+          type: integer
+          format: int64
+
+        nom:
+          type: string
+          example: Yoga débutant
+
+        description:
+          type: string
+
+        dateHeure:
+          type: string
+          format: date-time
+
+        dureeMinutes:
+          type: integer
+          minimum: 1
+
+        capacite:
+          type: integer
+          minimum: 1
+
+        placesDisponibles:
+          type: integer
+          minimum: 0
+
+        coachId:
+          type: integer
+          format: int64
+
+        salleId:
+          type: integer
+          format: int64
+
+
+    CoursCreation:
+      type: object
+      required:
+        - nom
+        - dateHeure
+        - capacite
+        - coachId
+        - salleId
+      properties:
+
+        nom:
+          type: string
+
+        description:
+          type: string
+
+        dateHeure:
+          type: string
+          format: date-time
+
+        dureeMinutes:
+          type: integer
+          minimum: 1
+
+        capacite:
+          type: integer
+          minimum: 1
+
+        coachId:
+          type: integer
+          format: int64
+
+        salleId:
+          type: integer
+          format: int64
+
+
+    # ========================================================
+    # RÉSERVATION
+    # ========================================================
+
+    Reservation:
+      type: object
+      properties:
+
+        id:
+          type: integer
+          format: int64
+
+        membreId:
+          type: integer
+          format: int64
+
+        coursId:
+          type: integer
+          format: int64
+
+        dateReservation:
+          type: string
+          format: date-time
+
+        statut:
+          type: string
+          enum:
+            - confirmee
+            - annulee
+
+
+    ReservationCreation:
+      type: object
+      required: [membreId, coursId]
+      properties:
+
+        membreId:
+          type: integer
+          format: int64
+
+        coursId:
+          type: integer
+          format: int64
+
+
+    # ========================================================
+    # ÉQUIPEMENT
+    # ========================================================
+
+    EtatEquipement:
+      type: string
+      enum:
+        - disponible
+        - maintenance
+        - hors_service
+        - retire
+
+
+    Equipement:
+      type: object
+      required: [id, salleId, nom, type, etat]
+      properties:
+
+        id:
+          type: integer
+          format: int64
+
+        salleId:
+          type: integer
+          format: int64
+
+        nom:
+          type: string
+          example: Tapis roulant
+
+        type:
+          type: string
+          example: cardio
+
+        numeroSerie:
+          type: string
+
+        etat:
+          $ref: "#/components/schemas/EtatEquipement"
+
+        dateMiseEnService:
+          type: string
+          format: date
+
+
+    EquipementCreation:
+      type: object
+      required: [salleId, nom, type]
+      properties:
+
+        salleId:
+          type: integer
+          format: int64
+
+        nom:
+          type: string
+
+        type:
+          type: string
+
+        numeroSerie:
+          type: string
+
+        dateMiseEnService:
+          type: string
+          format: date
+
+
+    # ========================================================
+    # MAINTENANCE
+    # ========================================================
+
+    Maintenance:
+      type: object
+      properties:
+
+        id:
+          type: integer
+          format: int64
+
+        equipementId:
+          type: integer
+          format: int64
+
+        technicienId:
+          type: integer
+          format: int64
+
+        date:
+          type: string
+          format: date-time
+
+        type:
+          type: string
+          enum:
+            - inspection
+            - entretien
+            - reparation
+
+        probleme:
+          type: string
+
+        travailEffectue:
+          type: string
+
+        statut:
+          type: string
+          enum:
+            - planifiee
+            - en_cours
+            - terminee
+
+
+    MaintenanceCreation:
+      type: object
+      required: [type]
+      properties:
+
+        type:
+          type: string
+          enum:
+            - inspection
+            - entretien
+            - reparation
+
+        probleme:
+          type: string
+
+        travailEffectue:
+          type: string
+
+        statut:
+          type: string
+          enum:
+            - planifiee
+            - en_cours
+            - terminee
+
+
+    # ========================================================
+    # INTERVENTION
+    # ========================================================
+
+    Intervention:
+      type: object
+      properties:
+
+        id:
+          type: integer
+          format: int64
+
+        succursaleId:
+          type: integer
+          format: int64
+
+        salleId:
+          type:
+            - integer
+            - "null"
+          format: int64
+
+        contractantId:
+          type:
+            - integer
+            - "null"
+          format: int64
+
+        categorie:
+          type: string
+          enum:
+            - electricite
+            - plomberie
+            - ventilation
+            - cablage
+            - tuyauterie
+            - batiment
+            - autre
+
+        description:
+          type: string
+
+        priorite:
+          type: string
+          enum:
+            - faible
+            - normale
+            - elevee
+            - urgente
+
+        statut:
+          type: string
+          enum:
+            - signalee
+            - assignee
+            - planifiee
+            - en_cours
+            - terminee
+            - annulee
+
+        dateCreation:
+          type: string
+          format: date-time
+
+        dateIntervention:
+          type:
+            - string
+            - "null"
+          format: date-time
+
+        notes:
+          type: string
+
+
+    InterventionCreation:
+      type: object
+      required:
+        - succursaleId
+        - categorie
+        - description
+      properties:
+
+        succursaleId:
+          type: integer
+          format: int64
+
+        salleId:
+          type: integer
+          format: int64
+
+        categorie:
+          type: string
+          enum:
+            - electricite
+            - plomberie
+            - ventilation
+            - cablage
+            - tuyauterie
+            - batiment
+            - autre
+
+        description:
+          type: string
+
+        priorite:
+          type: string
+          enum:
+            - faible
+            - normale
+            - elevee
+            - urgente
+
+
+    # ========================================================
+    # ERREURS
+    # ========================================================
+
+    Probleme:
+      type: object
+      required:
+        - type
+        - title
+        - status
+      properties:
+
+        type:
+          type: string
+          format: uri-reference
+
+        title:
+          type: string
+
+        status:
+          type: integer
+
+        detail:
+          type: string
+
+        instance:
+          type: string
+          format: uri-reference
+
+
+  # ==========================================================
+  # RÉPONSES
+  # ==========================================================
+
+  responses:
+
+    RequeteInvalide:
+      description: Un ou plusieurs paramètres ou champs sont invalides
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Probleme"
+
+    NonAuthentifie:
+      description: Le jeton JWT est absent, expiré ou invalide
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Probleme"
+
+    NonAutorise:
+      description: >
+        L'utilisateur est authentifié mais ne possède pas
+        les permissions nécessaires pour effectuer cette opération.
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Probleme"
+
+    Introuvable:
+      description: La ressource demandée est introuvable
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Probleme"
+
+
+  # ==========================================================
+  # PARAMÈTRES
+  # ==========================================================
+
+  parameters:
+
+    SuccursaleId:
+      name: succursaleId
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+
+    SalleId:
+      name: salleId
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+
+    MembreId:
+      name: membreId
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+
+    AbonnementId:
+      name: abonnementId
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+
+    CoachId:
+      name: coachId
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+
+    CoursId:
+      name: coursId
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+
+    ReservationId:
+      name: reservationId
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+
+    EquipementId:
+      name: equipementId
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+
+    InterventionId:
+      name: interventionId
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+

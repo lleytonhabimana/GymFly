@@ -1,0 +1,47 @@
+version: "0.1"
+
+recits:
+  - id: EQUIPEMENTS-002
+    scenario_source: EQUIPEMENTS-SC-002
+    titre: Consulter un équipement particulier
+    labels: [equipements, get, recit-utilisateur]
+
+    utilisateur_final:
+      acteur: Membre
+      recit: >
+        En tant que membre, je veux consulter les informations détaillées
+        d'un équipement afin de connaître son état et ses caractéristiques.
+
+    utilisateur_systeme:
+      acteurs: [Application GymFly]
+      recit: >
+        En tant qu'application GymFly, je veux obtenir un équipement
+        à partir de son identifiant afin d'afficher ses informations détaillées.
+
+    criteres_acceptation:
+      - scenario: Consultation d'un équipement existant
+        etant_donne:
+          - L'équipement demandé existe.
+        lorsque:
+          - L'application demande l'équipement à partir de son identifiant.
+        alors:
+          - L'API retourne l'équipement demandé.
+          - Les informations détaillées de l'équipement sont disponibles.
+
+      - scenario: Équipement inexistant
+        etant_donne:
+          - Aucun équipement ne correspond à l'identifiant demandé.
+        lorsque:
+          - L'application demande l'équipement.
+        alors:
+          - Aucun équipement n'est retourné.
+          - L'API indique que l'équipement n'a pas été trouvé.
+
+      - scenario: Identifiant invalide
+        etant_donne:
+          - L'identifiant fourni ne respecte pas le format attendu.
+        lorsque:
+          - L'application demande l'équipement.
+        alors:
+          - Aucun équipement n'est retourné.
+          - L'API retourne une erreur indiquant que la requête est invalide.  
