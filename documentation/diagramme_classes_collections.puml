@@ -1,0 +1,50 @@
+
+@startuml
+
+title GymFly - Diagramme de classes des collections
+
+skinparam classAttributeIconSize 0
+left to right direction
+
+class Membre {
+    + id : int
+    + prenom : str
+    + nom : str
+    + courriel : EmailStr
+    + date_naissance : date
+    + statut : str
+}
+
+class Abonnement {
+    + id : int
+    + type : str
+    + date_debut : date
+    + date_fin : date
+    + statut : str
+}
+
+class Cours {
+    + id : int
+    + titre : str
+    + description : str
+    + heure_debut : time
+    + heure_fin : time
+    + capacite_maximale : int
+    + coach : str
+    + salle : str
+}
+
+class Reservation {
+    + id : int
+    + membre_id : int
+    + cours_id : int
+    + date_reservation : datetime
+    + statut : str
+    + date_annulation : datetime?
+}
+
+Membre "1" -- "0..*" Abonnement : possède
+Membre "1" -- "0..*" Reservation : effectue
+Cours "1" -- "0..*" Reservation : concerne
+
+@enduml

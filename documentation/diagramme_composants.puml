@@ -1,0 +1,64 @@
+
+@startuml
+title GymFly - Diagramme des composants
+
+skinparam componentStyle rectangle
+skinparam shadowing false
+top to bottom direction
+
+actor "Utilisateur / Testeur" as User
+
+package "API GymFly - FastAPI" {
+
+  component "main.py\nApplication FastAPI" as Main
+
+  package "Interface / Routeurs" {
+    component "MembresRouteur" as Membres
+    component "AbonnementRouteur" as Abonnements
+    component "CoursRouteur" as Cours
+    component "RéservationRouteur" as Reservations
+  }
+
+  package "Interface / ModèlesRéponses" {
+    component "MembresRéponse" as MembreDTO
+    component "AbonnementRéponse" as AbonnementDTO
+    component "CoursRéponse" as CoursDTO
+    component "RéservationRéponse" as ReservationDTO
+  }
+
+  package "Données en mémoire" {
+    component "membres.py" as DataM
+    component "abonnements.py" as DataA
+    component "cours.py" as DataC
+    component "réservations.py" as DataR
+  }
+}
+
+component "Tests BDD\npytest + pytest-bdd" as Tests
+database "MySQL\nModèle relationnel et scripts SQL" as DB
+
+User --> Main : HTTP / REST
+Tests --> Main : TestClient
+
+Main --> Membres
+Main --> Abonnements
+Main --> Cours
+Main --> Reservations
+
+Membres --> MembreDTO
+Abonnements --> AbonnementDTO
+Cours --> CoursDTO
+Reservations --> ReservationDTO
+
+Membres --> DataM
+Abonnements --> DataA
+Cours --> DataC
+Reservations --> DataR
+
+note right of DB
+  Scripts SQL préparés.
+  Connexion à FastAPI
+  non implémentée.
+end note
+
+@enduml

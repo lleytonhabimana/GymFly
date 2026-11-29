@@ -1,0 +1,5 @@
+fastapi[standard]
+uvicorn[standard]
+pytest==8.4.2
+httpx
+pytest-bdd==9.0.0

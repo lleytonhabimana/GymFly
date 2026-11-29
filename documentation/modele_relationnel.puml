@@ -1,0 +1,54 @@
+
+@startuml
+title GymFly - Modèle relationnel
+
+hide circle
+skinparam linetype ortho
+
+entity "membres" as membres {
+  * id : INT <<PK>>
+  --
+  prenom : VARCHAR(100)
+  nom : VARCHAR(100)
+  courriel : VARCHAR(255) <<UNIQUE>>
+  date_naissance : DATE
+  statut : VARCHAR(30)
+}
+
+entity "abonnements" as abonnements {
+  * id : INT <<PK>>
+  --
+  membre_id : INT <<FK>>
+  type : VARCHAR(100)
+  date_debut : DATE
+  date_fin : DATE
+  statut : VARCHAR(30)
+}
+
+entity "cours" as cours {
+  * id : INT <<PK>>
+  --
+  titre : VARCHAR(150)
+  description : TEXT
+  heure_debut : TIME
+  heure_fin : TIME
+  capacite_maximale : INT
+  coach : VARCHAR(100)
+  salle : VARCHAR(100)
+}
+
+entity "reservations" as reservations {
+  * id : INT <<PK>>
+  --
+  membre_id : INT <<FK>>
+  cours_id : INT <<FK>>
+  date_reservation : DATETIME
+  statut : VARCHAR(30)
+  date_annulation : DATETIME
+}
+
+membres ||--o{ abonnements : possède
+membres ||--o{ reservations : effectue
+cours ||--o{ reservations : concerne
+
+@enduml
